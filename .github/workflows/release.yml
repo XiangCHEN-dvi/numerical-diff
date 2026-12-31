@@ -1,8 +1,18 @@
-name: Publish release
+name: Publish to PyPI
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable release tag (vX.Y.Z) to retry
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -10,28 +20,32 @@ permissions:
 jobs:
   prepare:
     name: Verify release version
-    if: ${{ github.repository == 'XiangCHEN-dvi/numerical-diff' && github.event.release.prerelease == false }}
+    if: >-
+      github.repository == 'XiangCHEN-dvi/numerical-diff' &&
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Match tag and repository versions
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: python scripts/check_versions.py --tag "$RELEASE_TAG"
-      - name: Export version
+      - name: Verify release and recover existing assets on retry
         id: version
-        run: echo "version=$(tr -d '\r\n' < VERSION)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: bash scripts/prepare_release.sh pypi
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: python-distributions
+          path: recovered/
+          if-no-files-found: error
 
   build-python:
     name: Build Python distributions
     needs: prepare
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,44 +68,10 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  build-extension:
-    name: Build VSIX
-    needs: prepare
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: vscode-extension/package-lock.json
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install NumPy for the stdio contract test
-        run: python -m pip install "numpy>=1.26"
-      - name: Install extension dependencies
-        run: npm ci
-        working-directory: vscode-extension
-      - name: Compile and test extension
-        run: npm run compile && npm test
-        working-directory: vscode-extension
-      - name: Package VSIX
-        run: |
-          mkdir -p ../release-artifacts
-          npm run package -- --out "../release-artifacts/numerical-diff-extension-${{ needs.prepare.outputs.version }}.vsix"
-        working-directory: vscode-extension
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vscode-extension
-          path: release-artifacts/*.vsix
-          if-no-files-found: error
-
   benchmark:
     name: Verify full benchmark suite
     needs: prepare
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -120,18 +100,17 @@ jobs:
 
   attach-release-assets:
     name: Attach artifacts to GitHub Release
-    needs: [prepare, build-python, build-extension, benchmark]
+    needs: [prepare, build-python, benchmark]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: "*"
+          name: python-distributions
           path: release-artifacts
-          merge-multiple: true
       - name: Upload release assets
-        run: gh release upload "$RELEASE_TAG" release-artifacts/* --clobber
+        run: gh release upload "$RELEASE_TAG" release-artifacts/*
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           GH_TOKEN: ${{ github.token }}
@@ -140,6 +119,9 @@ jobs:
   publish-pypi:
     name: Publish to PyPI
     needs: [prepare, attach-release-assets]
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' || needs.attach-release-assets.result == 'success')
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -153,32 +135,3 @@ jobs:
           path: dist
       - name: Publish distributions with Trusted Publishing
         uses: pypa/gh-action-pypi-publish@release/v1
-
-  publish-vscode:
-    name: Publish to VS Code Marketplace
-    if: ${{ vars.VSCODE_MARKETPLACE_ENABLED == 'true' }}
-    needs: [prepare, attach-release-assets]
-    runs-on: ubuntu-latest
-    environment: vscode-marketplace
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: vscode-extension/package-lock.json
-      - name: Install publishing tool
-        run: npm ci
-        working-directory: vscode-extension
-      - uses: actions/download-artifact@v4
-        with:
-          name: vscode-extension
-          path: release-artifacts
-      - name: Publish VSIX
-        working-directory: vscode-extension
-        run: npm exec -- vsce publish --packagePath "../release-artifacts/numerical-diff-extension-${{ needs.prepare.outputs.version }}.vsix" --oidc

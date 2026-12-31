@@ -23,14 +23,18 @@ the Pages workflow manually.
 
 ### Trusted Publishing with GitHub Actions (OIDC)
 
-Create both GitHub environments below. Configure each registry to trust GitHub
-owner `XiangCHEN-dvi`, repository `numerical-diff`, and workflow `release.yml`.
-Use the matching environment name in each registry.
+Create both GitHub environments below. In each registry, trust GitHub owner
+`XiangCHEN-dvi` and repository `numerical-diff` with the matching workflow
+filename and environment.
 
-| Registry | Project or publisher | GitHub environment |
-| --- | --- | --- |
-| PyPI | Project `numerical-diff` | `pypi` |
-| Visual Studio Marketplace | Publisher `XiangCHEN` | `vscode-marketplace` |
+| Registry | Project or publisher | Workflow | GitHub environment |
+| --- | --- | --- | --- |
+| PyPI | Project `numerical-diff` | `release.yml` | `pypi` |
+| Visual Studio Marketplace | Publisher `XiangCHEN` | `release-vscode.yml` | `vscode-marketplace` |
+
+When migrating from the combined workflow, replace the Marketplace policy
+for `release.yml` with one for `release-vscode.yml`. Keep the PyPI policy.
+Allow release tags and, for manual retries, `main` in environment deployment rules.
 
 Both jobs request short-lived credentials with `id-token: write`. Neither
 environment needs secrets or variables. Consider adding required reviewers
@@ -80,17 +84,26 @@ git tag -a v0.0.2 -m "numerical-diff 0.0.2"
 git push public v0.0.2
 ```
 
-Publishing the corresponding non-prerelease GitHub Release starts `release.yml`.
-Prereleases are intentionally not published to package registries. The workflow:
+Publishing a stable GitHub Release starts two independent workflows. Both
+verify the tag against the versions in the tagged source. Each attaches its
+own files to the release before publishing to its registry.
 
-1. rejects a tag that does not match every repository version;
-2. runs the Python and VS Code tests and the full benchmark suite on a CPU runner;
-3. builds and validates the Python sdist and wheel;
-4. builds the VSIX;
-5. attaches all artifacts to the GitHub Release;
-6. publishes the Python distributions to PyPI;
-7. publishes the VSIX only when Marketplace publishing is enabled.
+- **Publish to PyPI** runs the Python tests and full benchmark suite, builds
+  and checks the wheel and source distribution, then publishes both to PyPI.
+- **Publish to VS Code Marketplace** compiles and tests the extension,
+  builds the VSIX and publishes it when the Marketplace switch is enabled.
+  This workflow can finish before the Python benchmarks complete.
 
-Asset attachment requires both builds and the full benchmark suite to pass. Both registry jobs wait for successful attachment. They then run independently. PyPI and Marketplace versions are immutable. If publication partially succeeds,
-fix the problem and publish a new patch version instead of trying to replace an
-already uploaded artifact.
+## Retry one registry
+
+If the release assets are complete and the registry upload failed, check
+that the version is still missing from that registry. In GitHub Actions,
+select the affected workflow, choose **Run workflow** on `main`, and enter
+the existing release tag (for example, `v0.0.1`). The retry uses the current
+publishing tools from `main` and verifies the original files against the
+SHA-256 digests on the published GitHub Release. It skips building, testing,
+and attaching files. The other registry is unaffected.
+
+Drafts, prereleases and missing or mismatched files cannot be retried this
+way. For a code change or an already published version, release a new patch
+version. Never move an existing release tag.
