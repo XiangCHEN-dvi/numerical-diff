@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "relu_natural_recovery",
+  "group": "program_logic_variation",
+  "domain": "ai",
+  "task": "relu_recovery",
+  "function_name": "kernel",
+  "contract": "relu recovery",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {
+    "rtol": 1e-10,
+    "atol": 1e-12,
+    "shape": "exact",
+    "equal_nan": false
+  },
+  "oracle": {
+    "kind": "independent_output_reference",
+    "minimum_edit_distance": null,
+    "rtol": 1e-10,
+    "atol": 1e-10
+  },
+  "default_method": "brute_force_intervention",
+  "implementations": [
+    {
+      "id": "left",
+      "path": "left.py",
+      "language": "python",
+      "dtype": "float64"
+    },
+    {
+      "id": "right",
+      "path": "right.py",
+      "language": "python",
+      "dtype": "float64"
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "equal",
+  "factor": "implementation",
+  "behavior": "local_divergence_natural_recovery",
+  "environment_contract": "Same NumPy process environment, CPU, float64 input/intermediates, and operator library.",
+  "equal_prefix_length": 1,
+  "different_event_indexes": [1],
+  "natural_recovery_from": 2
+}

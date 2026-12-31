@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "loop_iteration_fault",
+  "group": "program_logic_variation",
+  "domain": "scientific",
+  "task": "loop_iteration_fault",
+  "function_name": "kernel",
+  "contract": "Apply three affine recurrence steps and scale the final state. The right implementation adds 0.25 only at the second dynamic execution of the loop assignment.",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 1e-10, "atol": 1e-12, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "independent_output_reference", "minimum_edit_distance": null, "rtol": 1e-10, "atol": 1e-10},
+  "default_method": "brute_force_intervention",
+  "implementations": [
+    {"id": "left", "path": "left.py", "language": "python", "dtype": "float64"},
+    {"id": "right", "path": "right.py", "language": "python", "dtype": "float64"}
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "different",
+  "factor": "implementation",
+  "behavior": "single_dynamic_occurrence_fault_with_propagation",
+  "environment_contract": "Same NumPy process environment, CPU, float64 input/intermediates, and operator library.",
+  "equal_prefix_length": 2,
+  "different_event_indexes": [2, 3, 4, 5],
+  "same_source_line_occurrences": {"left": [1, 2, 3], "right": [1, 2, 3]},
+  "witness": {"replacements": [{"target": 2, "donor": 2}], "matching_suffix_from": 3}
+}

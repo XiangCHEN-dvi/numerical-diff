@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "precision_softmax",
+  "group": "execution_stack_variation",
+  "domain": "ai",
+  "task": "softmax",
+  "function_name": "kernel",
+  "contract": "softmax",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {
+    "rtol": 1e-10,
+    "atol": 1e-12,
+    "shape": "exact",
+    "equal_nan": false
+  },
+  "oracle": {
+    "kind": "decimal_60_digit_reference",
+    "minimum_edit_distance": null,
+    "rtol": 1e-10,
+    "atol": 1e-10
+  },
+  "default_method": "lcs",
+  "implementations": [
+    {
+      "id": "float32",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float32"
+    },
+    {
+      "id": "float64",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float64"
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "measure",
+  "factor": "numeric_precision",
+  "precision_contract": "Every floating assignment and return retains the configured input dtype; no source edits."
+}

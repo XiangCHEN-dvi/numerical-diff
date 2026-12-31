@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "numerical-diff"
+version = "0.0.1"
+description = "Numerical Diff: Numerical Program Differencing via Value-Based Trace Alignment and Intervention"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [{ name = "numerical-diff contributors" }]
+keywords = ["numerical", "diff", "equivalence", "testing", "numpy"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "numpy>=1.26",
+]
+
+[project.urls]
+Homepage = "https://xiangchen-dvi.github.io/numerical-diff/"
+Documentation = "https://xiangchen-dvi.github.io/numerical-diff/"
+Repository = "https://github.com/XiangCHEN-dvi/numerical-diff"
+Issues = "https://github.com/XiangCHEN-dvi/numerical-diff/issues"
+
+[project.optional-dependencies]
+torch = [
+    "torch>=2.0",
+]
+jax = [
+    "jax>=0.4.13",
+]
+fortran = [
+    "fparser>=0.2.5,<0.3",
+]
+octave = [
+    "tree-sitter>=0.25,<0.27",
+    "tree-sitter-matlab>=1.3,<2",
+]
+cross-language = [
+    "fparser>=0.2.5,<0.3",
+    "tree-sitter>=0.25,<0.27",
+    "tree-sitter-matlab>=1.3,<2",
+]
+all = [
+    "torch>=2.0",
+    "jax>=0.4.13",
+    "fparser>=0.2.5,<0.3",
+    "tree-sitter>=0.25,<0.27",
+    "tree-sitter-matlab>=1.3,<2",
+]
+dev = [
+    "pytest>=7",
+]
+
+[project.scripts]
+numerical-diff = "numerical_diff.cli:main"
+numerical-diff-server = "numerical_diff.server:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["numerical_diff*"]
+
+[tool.setuptools.package-data]
+"numerical_diff.backends" = ["ndarray.h"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

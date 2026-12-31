@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "id": "operator_matmul_fault",
+  "group": "execution_stack_variation",
+  "domain": "ai",
+  "task": "matrix_transform",
+  "function_name": "kernel",
+  "contract": "A matrix transformation executed with a conforming or biased matrix-multiplication operator",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 1e-10, "atol": 1e-12, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "decimal_60_digit_reference", "minimum_edit_distance": null, "rtol": 1e-10, "atol": 1e-10},
+  "default_method": "lcs",
+  "implementations": [
+    {
+      "id": "reference_operator_library",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float64",
+      "expected_output_class": "correct"
+    },
+    {
+      "id": "faulty_matmul_operator_library",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float64",
+      "oracle_required": false,
+      "expected_output_class": "faulty_matmul",
+      "execution_profile": {
+        "kind": "numpy_operator_bias",
+        "operator": "matmul",
+        "relative_error": 0.005
+      }
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "different",
+  "factor": "operator_library",
+  "equal_prefix_length": 2,
+  "different_event_indexes": [2, 3, 4],
+  "environment_contract": "The source, float64 inputs, and matrix operands are identical. The runner biases only the NumPy matmul result in the faulty profile.",
+  "simulation": "The evaluation environment injects a deterministic 0.5% relative error into matmul; kernel.py contains no fault."
+}

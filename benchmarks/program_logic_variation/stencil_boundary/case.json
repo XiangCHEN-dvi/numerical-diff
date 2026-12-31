@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "stencil_boundary",
+  "group": "program_logic_variation",
+  "domain": "scientific",
+  "task": "stencil",
+  "function_name": "kernel",
+  "contract": "stencil",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {
+    "rtol": 1e-10,
+    "atol": 1e-12,
+    "shape": "exact",
+    "equal_nan": false
+  },
+  "oracle": {
+    "kind": "independent_output_reference",
+    "minimum_edit_distance": null,
+    "rtol": 1e-10,
+    "atol": 1e-10
+  },
+  "default_method": "brute_force_intervention",
+  "implementations": [
+    {
+      "id": "left",
+      "path": "left.py",
+      "language": "python",
+      "dtype": "float64"
+    },
+    {
+      "id": "right",
+      "path": "right.py",
+      "language": "python",
+      "dtype": "float64"
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "different",
+  "factor": "implementation",
+  "behavior": "multiple_changes",
+  "environment_contract": "Same NumPy process environment, CPU, float64 input/intermediates, and operator library.",
+  "witness": {
+    "replacements": [
+      {
+        "target": 0,
+        "donor": 0
+      },
+      {
+        "target": 1,
+        "donor": 1
+      }
+    ],
+    "matching_suffix_from": 2
+  }
+}

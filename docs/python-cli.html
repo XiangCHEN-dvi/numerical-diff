@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="nav-order" content="3">
+    <meta name="description" content="Use numerical-diff from Python and the command line.">
+    <meta name="theme-color" content="#f4f7f2">
+    <title>Python CLI — numerical-diff</title>
+    <link rel="stylesheet" href="./assets/site.css">
+    <script defer src="./assets/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to documentation</a>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="numerical-diff documentation home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>numerical<span>-diff</span></span>
+      </a>
+      <nav class="tabs" aria-label="Documentation">
+        <a href="./index.html">Getting Started</a>
+        <a href="./vscode-extension.html">VSCode Extension</a>
+        <a href="./python-cli.html" aria-current="page">Python CLI</a>
+        <a href="./contributing.html">Contributing</a>
+      </nav>
+      <nav class="header-actions" aria-label="Project links">
+        <span class="version-badge">v0.0.1</span>
+        <a class="github-link" href="https://github.com/XiangCHEN-dvi/numerical-diff" aria-label="View numerical-diff on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18A11 11 0 0 1 12 6.11c.98 0 1.95.13 2.87.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.72 5.39-5.3 5.68.42.36.79 1.06.79 2.14v3.27c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub
+        </a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="page-hero"><p class="eyebrow"><span></span> Terminal workflow</p><h1>Python CLI</h1><p>Run numerical comparisons from scripts, shells, and automated workflows with structured JSON results.</p></section>
+      <div class="docs-shell"><div class="article-layout">
+        <aside class="article-nav"><strong>On this page</strong><a href="#install">01 · Install</a><a href="#doctor">02 · Diagnose</a><a href="#request">03 · Compare</a><a href="#methods">04 · Methods</a><a href="#python-api">05 · Library API</a><a href="#result">06 · Output</a></aside>
+        <article class="article-content">
+          <section id="install"><p class="section-kicker">01 · Install</p><h2>Install only the backends you need</h2><p>Use Python 3.10 or later. Install the base package or choose an extra below. The base install provides the CLI and NumPy comparison. Every other framework or language integration is selectable.</p><div class="code-block"><button class="copy-button" type="button">Copy</button><pre><code>python -m pip install numerical-diff</code></pre></div>
+            <p>PyTorch and JAX kernels can use <code>bfloat16</code> values. Snapshots use lossless <code>float32</code> storage and interventions use the target precision. Resolve NumPy masked values explicitly before comparison. The CLI rejects <code>MaskedArray</code> inputs and observations.</p>
+            <p>The JAX extra requires JAX 0.4.13 or later. For a specific backend, choose <code>torch</code>, <code>jax</code>, <code>fortran</code> or <code>octave</code>. Combine extras with commas or use <code>all</code> for all four. For example, install PyTorch and JAX together with</p>
+            <div class="code-block"><button class="copy-button" type="button">Copy</button><pre><code>python -m pip install "numerical-diff[torch,jax]"</code></pre></div><div class="status-note"><strong>System tools remain separate</strong><span>C/C++ requires <code>clang</code>/<code>clang++</code>, Fortran requires <code>gfortran</code>, and Octave requires <code>octave-cli</code> or <code>octave</code> on <code>PATH</code>. Pip cannot reliably install these tools. GPU-enabled PyTorch and JAX may also need platform-specific setup.</span></div><div class="status-note"><strong>Compare trusted code only</strong><span>Selected files are executed in a disposable worker with a 120-second default timeout. This limits hangs and interpreter corruption, but it is not a security sandbox: the code retains your user account's filesystem, network, and process permissions.</span></div></section>
+          <section id="doctor"><p class="section-kicker">02 · Diagnose</p><h2>Check the environment</h2><p>The doctor command imports installed packages in separate processes and checks tool version commands. Without options, doctor reports unavailable optional backends without failing. Select one or more required backends to make missing or broken components produce exit status <code>1</code>.</p><div class="code-block"><button class="copy-button" type="button">Copy</button><pre><code>numerical-diff doctor
+numerical-diff doctor --backend fortran
+numerical-diff doctor --backend c --backend octave
+numerical-diff doctor --backend all --json</code></pre></div></section>
+          <section id="request"><p class="section-kicker">03 · Compare</p><h2>Run a comparison</h2><!-- language-support --><p>Both files must expose the same function name. C and C++ accept <code>double kernel(double x)</code> for scalars or <code>void kernel(const double *x, double *out, int n)</code> for vectors with the same input and output length. Eigen kernels require Eigen headers. Set <code>EIGEN3_INCLUDE_DIR</code> if necessary. The doctor command checks Clang++, but does not check Eigen. Fortran requires a standalone <code>real(8)</code> function with one input and a scalar, vector or matrix result. Octave requires one input, one output and an explicit <code>end</code>. See the <a href="https://github.com/XiangCHEN-dvi/numerical-diff/blob/main/docs/reference/cross-language.md">supported language interfaces</a>.</p><!-- /language-support --><p>Use <code>--input-shape scalar</code> for scalar inputs and <code>--input-shape 8</code> for a vector of length eight.</p><p>Pass two source files, the shared function name, and the generated input shape. Samples are generated one at a time. Set <code>--seed</code> to a non-negative integer for repeatable inputs. Tolerances must be finite and non-negative, and the timeout must be finite and positive. JSON output goes to stdout.</p><div class="code-block"><button class="copy-button" type="button">Copy</button><pre><code>numerical-diff left.py right.py \
+  --function kernel \
+  --num-samples 20 \
+  --input-shape 8,8 \
+  --rtol 1e-5 --atol 1e-7 \
+  --timeout 120</code></pre></div><div class="status-note"><strong>Automation friendly</strong><span>Exit status <code>0</code> means equivalent, <code>1</code> means different, <code>2</code> means invalid usage, and <code>3</code> means a runtime error. Add <code>--quiet</code> when only the exit status matters.</span></div></section>
+          <section id="methods"><p class="section-kicker">04 · Methods</p><h2>Choose an alignment strategy</h2><div class="method-card featured"><div><code>brute_force_intervention</code><span>Default</span></div><p>Skips intervention on a complete match. Otherwise tests single-assignment replacements with the same shape and keeps the alignment with the most numerical matches. Ties favor fewer unmatched events. Replays keep independent snapshots and preserve live objects for bitwise identity on numeric arrays. Floating replacements can round to the target precision. The search skips unsafe conversions and keeps the original output verdict.</p></div><div class="method-card"><div><code>lcs</code><span>Baseline</span></div><p>Aligns recorded trace values directly with a tolerance-aware longest common subsequence.</p></div></section>
+          <section id="python-api"><p class="section-kicker">05 · Library API</p><h2>Call it from Python</h2><p>Calling <code>compare_trace()</code> directly runs in the current Python process and does not apply the CLI worker timeout. Use the CLI or stdio service when process isolation is required.</p><div class="code-block"><button class="copy-button" type="button">Copy</button><pre><code><span class="kw">from</span> numerical_diff.compare <span class="kw">import</span> CompareRequest
+<span class="kw">from</span> numerical_diff.trace_compare <span class="kw">import</span> compare_trace
+
+request = CompareRequest(
+    left_path=<span class="str">"left.py"</span>, right_path=<span class="str">"right.py"</span>,
+    function_name=<span class="str">"kernel"</span>, num_samples=<span class="num">20</span>,
+    input_shape=[<span class="num">8</span>, <span class="num">8</span>], rtol=<span class="num">1e-5</span>, atol=<span class="num">1e-7</span>,
+)
+result = compare_trace(request)</code></pre></div></section>
+          <section id="result"><p class="section-kicker">06 · Output</p><h2>Read the result</h2><p>The Python API returns a <code>TraceCompareResult</code>. CLI JSON adds <code>schema_version</code>, <code>left_path</code>, <code>right_path</code>, <code>function_name</code> and <code>compare</code> to the fields below. Non-finite metrics appear as strings in JSON. For example, a pair of aligned values with incompatible shapes or a NaN produces <code>"inf"</code> for both errors.</p><div class="manual-block"><div class="manual-heading"><span>TraceCompareResult</span><small>RESULT FIELDS</small></div><dl><div><dt><code>equivalent</code><span>bool</span></dt><dd>Whether every original final output matches within <code>rtol</code> and <code>atol</code>.</dd></div><div><dt><code>trace_equivalent</code><span>bool</span></dt><dd>Whether all assignment and return events match in the selected alignment, which can include an intervention.</dd></div><div><dt><code>samples_checked</code><span>int</span></dt><dd>Number of generated inputs evaluated before completion or the first counterexample.</dd></div><div><dt><code>output_max_abs_error</code><span>float</span></dt><dd>Largest absolute error between the original returns across checked samples.</dd></div><div><dt><code>output_max_rel_error</code><span>float</span></dt><dd>Largest original return error relative to the right value, with a denominator floor of 1e-12.</dd></div><div><dt><code>max_abs_error</code><span>float</span></dt><dd>Maximum absolute error in the selected trace, including same-kind events paired in order within each unmatched block. Unpaired events are excluded.</dd></div><div><dt><code>max_rel_error</code><span>float</span></dt><dd>Maximum relative error over the same trace pairs. Intervention can change these values.</dd></div><div><dt><code>counterexample_sample</code><span>int | None</span></dt><dd>Index of the first sample whose final outputs differ; <code>None</code> means none was found.</dd></div><div><dt><code>trace_divergence_sample</code><span>int | None</span></dt><dd>Index of the first sample with unmatched events in its selected alignment.</dd></div><div><dt><code>trace_steps_left</code><span>int</span></dt><dd>Left trace length for the last checked input.</dd></div><div><dt><code>trace_steps_right</code><span>int</span></dt><dd>Right trace length for the last checked input.</dd></div><div><dt><code>function_ranges</code><span>dict</span></dt><dd>Start and end lines of each selected function.</dd></div><div><dt><code>languages</code><span>dict</span></dt><dd>Detected language for each file.</dd></div><div><dt><code>samples</code><span>list[dict]</span></dt><dd>Each sample contains original output previews, the largest difference and its index when available, intervention search counts, and the selected alignment.</dd></div></dl></div></section>
+        </article>
+      </div></div>
+    </main>
+    <footer><p>© 2026 numerical-diff contributors. All rights reserved.</p></footer>
+  </body>
+</html>

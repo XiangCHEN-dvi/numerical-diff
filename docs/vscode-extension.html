@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="nav-order" content="2">
+    <meta name="description" content="Compare numerical programs inside VS Code with the numerical-diff extension.">
+    <meta name="theme-color" content="#f4f7f2">
+    <title>VSCode Extension — numerical-diff</title>
+    <link rel="stylesheet" href="./assets/site.css">
+    <script defer src="./assets/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to documentation</a>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="numerical-diff documentation home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>numerical<span>-diff</span></span>
+      </a>
+      <nav class="tabs" aria-label="Documentation">
+        <a href="./index.html">Getting Started</a>
+        <a href="./vscode-extension.html" aria-current="page">VSCode Extension</a>
+        <a href="./python-cli.html">Python CLI</a>
+        <a href="./contributing.html">Contributing</a>
+      </nav>
+      <nav class="header-actions" aria-label="Project links">
+        <span class="version-badge">v0.0.1</span>
+        <a class="github-link" href="https://github.com/XiangCHEN-dvi/numerical-diff" aria-label="View numerical-diff on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18A11 11 0 0 1 12 6.11c.98 0 1.95.13 2.87.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.72 5.39-5.3 5.68.42.36.79 1.06.79 2.14v3.27c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub
+        </a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="page-hero"><p class="eyebrow"><span></span> Editor workflow</p><h1>VSCode Extension</h1><p>Compare two implementations from split editors and inspect numerical divergence without leaving your workspace.</p></section>
+      <div class="docs-shell"><div class="article-layout">
+        <aside class="article-nav"><strong>On this page</strong><a href="#setup">01 · Setup</a><a href="#compare">02 · Compare</a><a href="#settings">03 · Configure</a><a href="#languages">04 · Backends</a></aside>
+        <article class="article-content">
+          <section id="setup"><p class="section-kicker">01 · Setup</p><h2>Install Numerical Diff</h2>
+            <p>For a published release, open Extensions in VS Code 1.85 or later and search for <code>@id:XiangCHEN.numerical-diff-extension</code>. Choose <strong>Numerical Diff</strong> by XiangCHEN and select Install. If you have a packaged VSIX, choose <em>Extensions: Install from VSIX…</em> instead.</p>
+            <p>In a Python 3.10+ environment, install the shared backend from PyPI. For a source checkout, follow the <a href="./contributing.html#setup">development setup</a>. The last command prints the interpreter path to use in VS Code.</p>
+            <div class="code-block"><button class="copy-button" type="button">Copy</button><pre><code>python -m pip install numerical-diff
+numerical-diff doctor
+python -c "import sys; print(sys.executable)"</code></pre></div>
+            <p>In Settings, set <code>numericalDiff.servicePythonPath</code> to that path. The extension starts the service automatically. For PyTorch, JAX, Fortran or Octave, install the <a href="./python-cli.html#install">matching extra</a> in the same environment.</p>
+            <div class="status-note"><strong>Compare trusted code only</strong><span>Open a trusted workspace folder. The worker executes both files with your account’s permissions. A timeout limits execution time but provides no security sandbox.</span></div>
+          </section>
+          <section id="compare"><p class="section-kicker">02 · Compare</p><h2>Compare files in three steps</h2><div class="editor-steps"><article><span>1</span><div><strong>Open two files</strong><p>Place the left and right implementations in split editor groups.</p></div></article><article><span>2</span><div><strong>Run the command</strong><p>Open the command palette and choose <em>Numerical Diff: Compare Functions in Files</em>.</p></div></article><article><span>3</span><div><strong>Select the function</strong><p>Enter the function name shared by both files. For two Python files the extension uses the configured shape. If either file uses another language, enter the shape when prompted. If files have unsaved edits, choose Save and Compare to continue. Cancelling the prompts leaves your edits unsaved. If either file changes during comparison, save it and rerun the command.</p></div></article></div><p>The summary shows whether the original outputs agree and whether the selected traces match. Select a sample to see original output previews and the largest difference. For a selected intervention, compare the donor and injected previews to see any rounding to the target type. The original output verdict is unchanged.</p></section>
+          <section id="settings"><p class="section-kicker">03 · Configure</p><h2>Extension settings</h2><div class="settings-grid"><article><code>numericalDiff.servicePythonPath</code><p>Python executable used to launch the comparison service.</p></article><article><code>numericalDiff.serviceWorkingDirectory</code><p>Defaults to the workspace folder or a detected numerical-diff source root.</p></article><article><code>numericalDiff.serviceModule</code><p>Defaults to <code>numerical_diff.server</code>.</p></article><article><code>numericalDiff.inputShape</code><p>Python pairs default to <code>[8, 8]</code>. Use <code>[]</code> for a scalar.</p></article><article><code>numericalDiff.numSamples</code><p>Defaults to 20 for Python pairs and 1 when either file is non-Python.</p></article><article><code>numericalDiff.rtol</code><p>Relative tolerance against the right value. Defaults to 1e-5.</p></article><article><code>numericalDiff.atol</code><p>Absolute tolerance. Defaults to 1e-7. Set both tolerances to zero for exact comparisons.</p></article><article><code>numericalDiff.seed</code><p>Base seed for generated samples. Defaults to 0.</p></article><article><code>numericalDiff.method</code><p>Choose <code>lcs</code> or <code>brute_force_intervention</code>.</p></article><article><code>numericalDiff.timeoutSeconds</code><p>Defaults to 120 seconds, after which the comparison worker is terminated.</p></article></div></section>
+          <section id="languages"><p class="section-kicker">04 · Backends</p><h2>Supported source files</h2><!-- language-support --><p>Both files must expose the same function name. C and C++ accept <code>double kernel(double x)</code> for scalars or <code>void kernel(const double *x, double *out, int n)</code> for vectors with the same input and output length. Eigen kernels require Eigen headers. Set <code>EIGEN3_INCLUDE_DIR</code> if necessary. The doctor command checks Clang++, but does not check Eigen. Fortran requires a standalone <code>real(8)</code> function with one input and a scalar, vector or matrix result. Octave requires one input, one output and an explicit <code>end</code>. See the <a href="https://github.com/XiangCHEN-dvi/numerical-diff/blob/main/docs/reference/cross-language.md">supported language interfaces</a>.</p><!-- /language-support --><div class="support-table"><div><span>Python</span><code>.py</code><span>Base install + NumPy</span></div><div><span>C</span><code>.c</code><span>System Clang</span></div><div><span>C++</span><code>.cpp .cc .cxx</code><span>System Clang++</span></div><div><span>Fortran</span><code>.f90 .f95 .f03 .f08</code><span><code>[fortran]</code> + GFortran</span></div><div><span>Octave</span><code>.m</code><span><code>[octave]</code> + GNU Octave</span></div></div><aside class="callout"><span class="callout-icon" aria-hidden="true">!</span><div><strong>Install tools in the service environment.</strong><p>The interpreter selected by <code>servicePythonPath</code> needs the corresponding Python extra, while compilers and runtimes must be on that process's <code>PATH</code>. Run <code>numerical-diff doctor --backend NAME</code> from the same environment to verify it.</p></div></aside></section>
+        </article>
+      </div></div>
+    </main>
+    <footer><p>© 2026 numerical-diff contributors. All rights reserved.</p></footer>
+  </body>
+</html>

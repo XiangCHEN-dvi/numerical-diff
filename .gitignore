@@ -1,0 +1,48 @@
+# Python and local environments
+__pycache__/
+*.py[codz]
+*.so
+*.pyd
+.venv/
+venv/
+env/
+ENV/
+.uv-cache/
+.pycache_tmp/
+.cache/
+.env
+.env.*
+!.env.example
+.envrc
+.pypirc
+
+# Packaging and generated artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+wheels/
+*.whl
+/vscode-extension/LICENSE
+/tmp/
+/_site/
+
+# Tests and analysis
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.log
+
+# Editor configuration and local files
+.DS_Store
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/tasks.json

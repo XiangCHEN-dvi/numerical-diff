@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "independent_operation_reordering",
+  "group": "program_logic_variation",
+  "domain": "general",
+  "task": "independent_operation_reordering",
+  "function_name": "kernel",
+  "contract": "Compute x + 1 and 2x independently, then add them. The implementations execute the independent assignments in opposite orders.",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 1e-10, "atol": 1e-12, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "independent_output_reference", "minimum_edit_distance": null, "rtol": 1e-10, "atol": 1e-10},
+  "default_method": "brute_force_intervention",
+  "implementations": [
+    {"id": "left", "path": "left.py", "language": "python", "dtype": "float64"},
+    {"id": "right", "path": "right.py", "language": "python", "dtype": "float64"}
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "equal",
+  "factor": "implementation",
+  "behavior": "independent_operations_reordered_equal_output",
+  "environment_contract": "Same NumPy process environment, CPU, float64 input/intermediates, and operator library.",
+  "different_event_indexes": [0, 1],
+  "natural_recovery_from": 2,
+  "cross_event_matches": [{"left": 0, "right": 1}, {"left": 1, "right": 0}]
+}

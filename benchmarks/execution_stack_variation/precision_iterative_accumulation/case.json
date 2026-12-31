@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "id": "precision_iterative_accumulation",
+  "group": "execution_stack_variation",
+  "domain": "scientific",
+  "task": "iterative_accumulation",
+  "function_name": "kernel",
+  "contract": "Eight unit corrections applied to large-magnitude state values",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 0.0, "atol": 0.0, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "decimal_60_digit_reference", "minimum_edit_distance": null, "rtol": 0.0, "atol": 0.0},
+  "default_method": "lcs",
+  "implementations": [
+    {
+      "id": "float32_stagnates",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float32",
+      "oracle_required": false,
+      "expected_output_class": "stagnated"
+    },
+    {
+      "id": "float64_converges",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float64",
+      "expected_output_class": "converged"
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "different",
+  "factor": "numeric_precision",
+  "precision_contract": "The source and mathematical update are identical. Float32 cannot represent the unit corrections at the persisted magnitudes, while float64 reaches x + 8 exactly.",
+  "convergence_oracle": {"float32_stagnates": "stagnated", "float64_converges": "converged"}
+}

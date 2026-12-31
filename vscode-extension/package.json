@@ -1,0 +1,128 @@
+{
+  "name": "numerical-diff-extension",
+  "displayName": "Numerical Diff",
+  "publisher": "XiangCHEN",
+  "description": "Numerical equivalence diff extension",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "homepage": "https://xiangchen-dvi.github.io/numerical-diff/vscode-extension.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/XiangCHEN-dvi/numerical-diff.git"
+  },
+  "bugs": {
+    "url": "https://github.com/XiangCHEN-dvi/numerical-diff/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Numerical Diff executes the selected source files and is disabled in untrusted workspaces."
+    }
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:numericalDiff.compareWithService"
+  ],
+  "main": "./dist/extension.js",
+  "sampleDefaults": { "python": 20, "external": 1 },
+  "contributes": {
+    "commands": [
+      {
+        "command": "numericalDiff.compareWithService",
+        "title": "Numerical Diff: Compare Functions in Files"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "Numerical Diff",
+      "properties": {
+        "numericalDiff.inputShape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "default": [
+            8,
+            8
+          ],
+          "description": "Generated Python input shape. Cross-language comparisons prompt for the shape; [] denotes a scalar."
+        },
+        "numericalDiff.rtol": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.00001,
+          "description": "Relative tolerance with the right side as reference."
+        },
+        "numericalDiff.atol": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1e-7,
+          "description": "Absolute tolerance for numerical comparisons."
+        },
+        "numericalDiff.seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "default": 0,
+          "description": "Base seed for generated inputs."
+        },
+        "numericalDiff.numSamples": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of generated inputs. When unset, use 20 for Python-only comparisons and 1 for cross-language comparisons."
+        },
+        "numericalDiff.servicePythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Python executable used to launch the service. Leave empty to use the service directory's .venv, falling back to python3 (python on Windows)."
+        },
+        "numericalDiff.serviceModule": {
+          "type": "string",
+          "default": "numerical_diff.server",
+          "description": "Python module path for the comparison server."
+        },
+        "numericalDiff.serviceWorkingDirectory": {
+          "type": "string",
+          "default": ".",
+          "description": "Service working directory, absolute or workspace-relative. With '.', discover the numerical_diff repository above the workspace or development extension; otherwise use the workspace directory."
+        },
+        "numericalDiff.method": {
+          "type": "string",
+          "default": "brute_force_intervention",
+          "enum": [
+            "lcs",
+            "brute_force_intervention"
+          ],
+          "description": "Trace comparison method. `lcs` compares recorded trace values directly; `brute_force_intervention` brute-forces single-assignment value interventions before aligning traces."
+        },
+        "numericalDiff.timeoutSeconds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2147478,
+          "default": 120,
+          "description": "Maximum time in seconds allowed for one comparison before its worker process is terminated."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile && node -e \"require('node:fs').copyFileSync('../LICENSE', 'LICENSE')\"",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node --test tests/*.test.cjs",
+    "package": "vsce package",
+    "publish:marketplace": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.0.0",
+    "typescript": "^5.4.0"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "id": "operator_sin_fault",
+  "group": "execution_stack_variation",
+  "domain": "scientific",
+  "task": "sine_transform",
+  "function_name": "kernel",
+  "contract": "A trigonometric transform executed with a conforming or biased sine operator",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 1e-10, "atol": 1e-12, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "scalar_math_reference", "minimum_edit_distance": null, "rtol": 1e-10, "atol": 1e-10},
+  "default_method": "lcs",
+  "implementations": [
+    {
+      "id": "reference_operator_library",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float64",
+      "expected_output_class": "correct"
+    },
+    {
+      "id": "faulty_sin_operator_library",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float64",
+      "oracle_required": false,
+      "expected_output_class": "faulty_sin",
+      "execution_profile": {
+        "kind": "numpy_operator_bias",
+        "operator": "sin",
+        "relative_error": 0.003
+      }
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "different",
+  "factor": "operator_library",
+  "equal_prefix_length": 1,
+  "different_event_indexes": [1, 2, 3],
+  "environment_contract": "The source, float64 inputs, and phase computation are identical. The runner biases only the NumPy sin result in the faulty profile.",
+  "simulation": "The evaluation environment injects a deterministic 0.3% relative error into sin; kernel.py contains no fault."
+}

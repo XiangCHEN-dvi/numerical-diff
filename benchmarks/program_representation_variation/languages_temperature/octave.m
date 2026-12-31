@@ -1,0 +1,5 @@
+function out = kernel(x)
+  a = x - 32.0;
+  b = a .* 5.0;
+  out = b ./ 9.0;
+end

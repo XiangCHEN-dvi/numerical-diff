@@ -1,0 +1,5 @@
+[
+  {"id": "small", "values": [5]},
+  {"id": "medium", "values": [25]},
+  {"id": "large", "values": [100]}
+]

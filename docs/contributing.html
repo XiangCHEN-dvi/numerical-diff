@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="nav-order" content="4">
+    <meta name="description" content="Development setup, repository structure, and contribution guide for numerical-diff.">
+    <meta name="theme-color" content="#f4f7f2">
+    <title>Contributing — numerical-diff</title>
+    <link rel="stylesheet" href="./assets/site.css">
+    <script defer src="./assets/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to documentation</a>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="numerical-diff documentation home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>numerical<span>-diff</span></span>
+      </a>
+      <nav class="tabs" aria-label="Documentation">
+        <a href="./index.html">Getting Started</a>
+        <a href="./vscode-extension.html">VSCode Extension</a>
+        <a href="./python-cli.html">Python CLI</a>
+        <a href="./contributing.html" aria-current="page">Contributing</a>
+      </nav>
+      <nav class="header-actions" aria-label="Project links">
+        <span class="version-badge">v0.0.1</span>
+        <a class="github-link" href="https://github.com/XiangCHEN-dvi/numerical-diff" aria-label="View numerical-diff on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18A11 11 0 0 1 12 6.11c.98 0 1.95.13 2.87.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.72 5.39-5.3 5.68.42.36.79 1.06.79 2.14v3.27c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub
+        </a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="page-hero"><p class="eyebrow"><span></span> Build with us</p><h1>Contributing</h1><p>Understand the architecture, configure the development environment, and make changes according to the guidelines.</p></section>
+      <div class="docs-shell"><div class="article-layout">
+        <aside class="article-nav"><strong>On this page</strong><a href="#architecture">01 · Architecture</a><a href="#structure">02 · Repository map</a><a href="#setup">03 · Setup</a><a href="#checks">04 · Verify</a><a href="#guidelines">05 · Submit</a></aside>
+        <article class="article-content">
+          <section id="architecture">
+            <p class="section-kicker">01 · Architecture</p><h2>One engine, two interfaces.</h2>
+            <p>The terminal and editor experiences deliberately converge on the same Python request and comparison implementation.</p>
+            <div class="architecture-flow"><div><span>Terminal</span><strong>numerical-diff CLI</strong><code>cli.py</code></div><i>→</i><div class="engine"><span>Shared core</span><strong>CompareRequest → compare_trace()</strong><code>trace_compare.py</code></div><i>←</i><div><span>Editor</span><strong>VS Code + stdio</strong><code>extension.ts → server.py</code></div></div>
+          </section>
+          <section id="structure">
+            <p class="section-kicker">02 · Repository map</p><h2>Where each functionality belongs.</h2>
+            <div class="repo-tree" aria-label="Repository directory tree">
+              <div class="tree-root"><code>numerical-diff/</code><span>repository root</span></div>
+              <div><code>├── numerical_diff/</code><span>Python package and shared comparison engine</span></div>
+              <div class="tree-child"><code>│   ├── cli.py</code><span>User-facing terminal command</span></div>
+              <div class="tree-child"><code>│   ├── server.py</code><span>JSON-over-stdio adapter used by VS Code</span></div>
+              <div class="tree-child"><code>│   ├── execution.py</code><span>Worker isolation and comparison timeout</span></div>
+              <div class="tree-child"><code>│   ├── serialization.py</code><span>Shared JSON output</span></div>
+              <div class="tree-child"><code>│   ├── trace_compare.py</code><span>Comparison orchestration and result assembly</span></div>
+              <div class="tree-child"><code>│   ├── sequence_diff.py</code><span>Tolerant LCS alignment and event pairing</span></div>
+              <div class="tree-child"><code>│   ├── models.py</code><span>Requests, results and trace events</span></div>
+              <div class="tree-child"><code>│   ├── defaults.py</code><span>Shared comparison settings</span></div>
+              <div class="tree-child"><code>│   ├── values.py</code><span>Snapshots and framework conversions</span></div>
+              <div class="tree-child"><code>│   ├── metrics.py</code><span>Numeric equality and error measurements</span></div>
+              <div class="tree-child"><code>│   ├── compare.py</code><span>Input generation and Python invocation</span></div>
+              <div class="tree-child"><code>│   ├── instrument.py</code><span>Python assignment and return tracing</span></div>
+              <div class="tree-child"><code>│   ├── runtime.py</code><span>Python module context and state restoration</span></div>
+              <div class="tree-child"><code>│   ├── intervention.py</code><span>Candidate search and scoring</span></div>
+              <div class="tree-child"><code>│   ├── execution_profiles.py</code><span>Controlled Python execution variations</span></div>
+              <div class="tree-child"><code>│   └── backends/</code><span>C/C++, Fortran, and Octave execution</span></div>
+              <div><code>├── vscode-extension/</code><span>Editor integration, protocol.ts and trace view</span></div>
+              <div><code>├── benchmarks/</code><span>36 controlled cases across three variation groups</span></div>
+              <div><code>├── tests/</code><span>Python unit, integration, and regression tests</span></div>
+              <div><code>├── docs/</code><span>Static website, reference/ and design/</span></div>
+              <div><code>├── scripts/</code><span>Backend probes and development utilities</span></div>
+              <div><code>└── pyproject.toml</code><span>Package, dependencies, versions, and CLI entries</span></div>
+            </div>
+            <div class="ownership-grid"><article><span>Core behavior</span><strong><code>numerical_diff/</code></strong><p>Algorithms, tracing, tolerances, result models, and language dispatch.</p></article><article><span>User interfaces</span><strong><code>cli.py</code> + <code>vscode-extension/</code></strong><p>Argument parsing, transport, commands, editor state, and presentation.</p></article><article><span>Evidence</span><strong><code>tests/</code> + <code>benchmarks/</code></strong><p>Fast regression checks and controlled numerical behavior cases.</p></article><article><span>Explanation</span><strong><code>docs/</code></strong><p>User guides, design rationale, GitHub Pages source, and API examples.</p></article></div>
+          </section>
+          <section id="setup"><p class="section-kicker">03 · Setup</p><h2>Prepare a development environment.</h2><div class="code-block"><button class="copy-button" type="button">Copy</button><pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,cross-language]"</code></pre></div><p>For PyTorch and JAX tests, install <code>pip install -e ".[dev,all]"</code>. Install the compilers, Eigen headers and Octave separately for full language coverage. For extension work, use Node.js 22 or later. Run <code>npm ci</code> and <code>npm run compile</code> inside <code>vscode-extension/</code>. Open the repository root in VS Code, select <em>Run Numerical Diff Extension</em> and press <kbd>F5</kbd>.</p></section>
+          <section id="checks"><p class="section-kicker">04 · Verify</p><h2>Run the checks that match your change.</h2><div class="check-grid"><div><strong>Python suite</strong><code>PYTHONPATH=. pytest -q</code></div><div><strong>CLI and service</strong><code>pytest -q tests/test_cli.py tests/test_server.py</code></div><div><strong>VS Code extension</strong><code>npm --prefix vscode-extension run compile &amp;&amp; npm --prefix vscode-extension test</code></div><div><strong>Documentation</strong><code>python3 scripts/build_site.py --check</code></div></div></section>
+          <section id="guidelines"><p class="section-kicker">05 · Submit</p><h2>Make the change easy to review.</h2><ul class="guideline-list"><li>Keep changes focused and preserve unrelated work.</li><li>Add regression coverage for behavior changes.</li><li>Update CLI and website documentation for user-visible changes.</li><li>Preserve JSON fields, exit codes, and settings unless a break is intentional and documented.</li><li>Call out unavailable compilers or runtimes instead of reporting those checks as passing.</li></ul><p>See the complete <a class="inline-link" href="https://github.com/XiangCHEN-dvi/numerical-diff/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for benchmark guidance and pull-request expectations.</p></section>
+        </article>
+      </div></div>
+    </main>
+    <footer><p>© 2026 numerical-diff contributors. All rights reserved.</p></footer>
+  </body>
+</html>

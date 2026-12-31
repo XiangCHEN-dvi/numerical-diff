@@ -1,0 +1,184 @@
+name: Publish release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Verify release version
+    if: ${{ github.repository == 'XiangCHEN-dvi/numerical-diff' && github.event.release.prerelease == false }}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Match tag and repository versions
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python scripts/check_versions.py --tag "$RELEASE_TAG"
+      - name: Export version
+        id: version
+        run: echo "version=$(tr -d '\r\n' < VERSION)" >> "$GITHUB_OUTPUT"
+
+  build-python:
+    name: Build Python distributions
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build and test tools
+        run: python -m pip install ".[dev,cross-language]" build twine
+      - name: Run tests
+        run: python -m pytest
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: Validate distributions
+        run: python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+
+  build-extension:
+    name: Build VSIX
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode-extension/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy for the stdio contract test
+        run: python -m pip install "numpy>=1.26"
+      - name: Install extension dependencies
+        run: npm ci
+        working-directory: vscode-extension
+      - name: Compile and test extension
+        run: npm run compile && npm test
+        working-directory: vscode-extension
+      - name: Package VSIX
+        run: |
+          mkdir -p ../release-artifacts
+          npm run package -- --out "../release-artifacts/numerical-diff-extension-${{ needs.prepare.outputs.version }}.vsix"
+        working-directory: vscode-extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-extension
+          path: release-artifacts/*.vsix
+          if-no-files-found: error
+
+  benchmark:
+    name: Verify full benchmark suite
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install toolchains and CPU frameworks
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang gfortran libeigen3-dev octave
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install ".[all]"
+          numerical-diff doctor --backend all
+      - name: Run all cases and validate alignment replay
+        run: python -m benchmarks.run --output "$RUNNER_TEMP/benchmark.json"
+      - name: Record results in the job summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/benchmark.md" ]; then
+            cat "$RUNNER_TEMP/benchmark.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  attach-release-assets:
+    name: Attach artifacts to GitHub Release
+    needs: [prepare, build-python, build-extension, benchmark]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          path: release-artifacts
+          merge-multiple: true
+      - name: Upload release assets
+        run: gh release upload "$RELEASE_TAG" release-artifacts/* --clobber
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: [prepare, attach-release-assets]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/numerical-diff/${{ needs.prepare.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist
+      - name: Publish distributions with Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-vscode:
+    name: Publish to VS Code Marketplace
+    if: ${{ vars.VSCODE_MARKETPLACE_ENABLED == 'true' }}
+    needs: [prepare, attach-release-assets]
+    runs-on: ubuntu-latest
+    environment: vscode-marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode-extension/package-lock.json
+      - name: Install publishing tool
+        run: npm ci
+        working-directory: vscode-extension
+      - uses: actions/download-artifact@v4
+        with:
+          name: vscode-extension
+          path: release-artifacts
+      - name: Publish VSIX
+        working-directory: vscode-extension
+        run: npm exec -- vsce publish --packagePath "../release-artifacts/numerical-diff-extension-${{ needs.prepare.outputs.version }}.vsix" --oidc

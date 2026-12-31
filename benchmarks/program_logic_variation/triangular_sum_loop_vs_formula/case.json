@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "triangular_sum_loop_vs_formula",
+  "group": "program_logic_variation",
+  "domain": "general",
+  "task": "triangular_sum",
+  "function_name": "kernel",
+  "contract": "Compute 1 + 2 + ... + n for a persisted nonnegative integer n represented as a one-element float64 array.",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 0.0, "atol": 0.0, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "independent_output_reference", "minimum_edit_distance": null, "rtol": 0.0, "atol": 0.0},
+  "default_method": "brute_force_intervention",
+  "implementations": [
+    {"id": "left", "path": "left.py", "language": "python", "dtype": "float64"},
+    {"id": "right", "path": "right.py", "language": "python", "dtype": "float64"}
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "equal",
+  "factor": "algorithm",
+  "behavior": "different_process_equal_exact_output",
+  "environment_contract": "Same NumPy process environment, CPU, float64 input/intermediates, and operator library. Persisted n values are exactly representable nonnegative integers."
+}

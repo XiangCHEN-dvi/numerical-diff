@@ -1,0 +1,15 @@
+function kernel(x) result(out)
+  implicit none
+  real(8), intent(in) :: x(:)
+  real(8) :: out(4)
+  real(8) :: tokens(2,2), scores(2,2), scaled(2,2), shifted(2,2)
+  real(8) :: weights(2,2), probabilities(2,2), attended(2,2)
+  tokens = transpose(reshape(x, [2,2]))
+  scores = matmul(tokens, transpose(tokens))
+  scaled = scores / sqrt(2.0d0)
+  shifted = scaled - spread(maxval(scaled, dim=2), dim=2, ncopies=2)
+  weights = exp(shifted)
+  probabilities = weights / spread(sum(weights, dim=2), dim=2, ncopies=2)
+  attended = matmul(probabilities, tokens)
+  out = reshape(transpose(attended), [4])
+end function

@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "name": "Numerical Differencing Benchmark",
+  "release": "0.0.1",
+  "status": "controlled_suite_with_environment_and_representation_variants",
+  "groups": [
+    "execution_stack_variation",
+    "program_representation_variation",
+    "program_logic_variation"
+  ],
+  "cases": [
+    {
+      "id": "precision_softmax",
+      "group": "execution_stack_variation",
+      "domain": "ai",
+      "path": "execution_stack_variation/precision_softmax"
+    },
+    {
+      "id": "operator_exp_fault",
+      "group": "execution_stack_variation",
+      "domain": "ai",
+      "path": "execution_stack_variation/operator_exp_fault"
+    },
+    {
+      "id": "operator_matmul_fault",
+      "group": "execution_stack_variation",
+      "domain": "ai",
+      "path": "execution_stack_variation/operator_matmul_fault"
+    },
+    {
+      "id": "operator_max_fault",
+      "group": "execution_stack_variation",
+      "domain": "ai",
+      "path": "execution_stack_variation/operator_max_fault"
+    },
+    {
+      "id": "precision_iterative_accumulation",
+      "group": "execution_stack_variation",
+      "domain": "scientific",
+      "path": "execution_stack_variation/precision_iterative_accumulation"
+    },
+    {
+      "id": "precision_newton_cycle",
+      "group": "execution_stack_variation",
+      "domain": "scientific",
+      "path": "execution_stack_variation/precision_newton_cycle"
+    },
+    {
+      "id": "operator_sqrt_fault",
+      "group": "execution_stack_variation",
+      "domain": "scientific",
+      "path": "execution_stack_variation/operator_sqrt_fault"
+    },
+    {
+      "id": "operator_sin_fault",
+      "group": "execution_stack_variation",
+      "domain": "scientific",
+      "path": "execution_stack_variation/operator_sin_fault"
+    },
+    {
+      "id": "operator_divide_fault",
+      "group": "execution_stack_variation",
+      "domain": "scientific",
+      "path": "execution_stack_variation/operator_divide_fault"
+    },
+    {
+      "id": "precision_variance",
+      "group": "execution_stack_variation",
+      "domain": "general",
+      "path": "execution_stack_variation/precision_variance"
+    },
+    {
+      "id": "operator_sum_fault",
+      "group": "execution_stack_variation",
+      "domain": "general",
+      "path": "execution_stack_variation/operator_sum_fault"
+    },
+    {
+      "id": "operator_mean_fault",
+      "group": "execution_stack_variation",
+      "domain": "general",
+      "path": "execution_stack_variation/operator_mean_fault"
+    },
+    {
+      "id": "languages_sigmoid",
+      "group": "program_representation_variation",
+      "domain": "ai",
+      "path": "program_representation_variation/languages_sigmoid"
+    },
+    {
+      "id": "languages_squared_error",
+      "group": "program_representation_variation",
+      "domain": "ai",
+      "path": "program_representation_variation/languages_squared_error"
+    },
+    {
+      "id": "self_attention",
+      "group": "program_representation_variation",
+      "domain": "ai",
+      "path": "program_representation_variation/self_attention"
+    },
+    {
+      "id": "languages_polynomial",
+      "group": "program_representation_variation",
+      "domain": "scientific",
+      "path": "program_representation_variation/languages_polynomial"
+    },
+    {
+      "id": "languages_euler",
+      "group": "program_representation_variation",
+      "domain": "scientific",
+      "path": "program_representation_variation/languages_euler"
+    },
+    {
+      "id": "languages_compound_interest",
+      "group": "program_representation_variation",
+      "domain": "general",
+      "path": "program_representation_variation/languages_compound_interest"
+    },
+    {
+      "id": "languages_temperature",
+      "group": "program_representation_variation",
+      "domain": "general",
+      "path": "program_representation_variation/languages_temperature"
+    },
+    {
+      "id": "softmax_stable_vs_naive",
+      "group": "program_logic_variation",
+      "domain": "ai",
+      "path": "program_logic_variation/softmax_stable_vs_naive"
+    },
+    {
+      "id": "attention_scaling",
+      "group": "program_logic_variation",
+      "domain": "ai",
+      "path": "program_logic_variation/attention_scaling"
+    },
+    {
+      "id": "relu_natural_recovery",
+      "group": "program_logic_variation",
+      "domain": "ai",
+      "path": "program_logic_variation/relu_natural_recovery"
+    },
+    {
+      "id": "sigmoid_sign",
+      "group": "program_logic_variation",
+      "domain": "ai",
+      "path": "program_logic_variation/sigmoid_sign"
+    },
+    {
+      "id": "polynomial_horner_vs_expanded",
+      "group": "program_logic_variation",
+      "domain": "scientific",
+      "path": "program_logic_variation/polynomial_horner_vs_expanded"
+    },
+    {
+      "id": "euler_wrong_sign",
+      "group": "program_logic_variation",
+      "domain": "scientific",
+      "path": "program_logic_variation/euler_wrong_sign"
+    },
+    {
+      "id": "stencil_boundary",
+      "group": "program_logic_variation",
+      "domain": "scientific",
+      "path": "program_logic_variation/stencil_boundary"
+    },
+    {
+      "id": "threshold_branch",
+      "group": "program_logic_variation",
+      "domain": "scientific",
+      "path": "program_logic_variation/threshold_branch"
+    },
+    {
+      "id": "loop_iteration_fault",
+      "group": "program_logic_variation",
+      "domain": "scientific",
+      "path": "program_logic_variation/loop_iteration_fault"
+    },
+    {
+      "id": "loop_trip_count_neutral",
+      "group": "program_logic_variation",
+      "domain": "scientific",
+      "path": "program_logic_variation/loop_trip_count_neutral"
+    },
+    {
+      "id": "variance_one_vs_two_pass",
+      "group": "program_logic_variation",
+      "domain": "general",
+      "path": "program_logic_variation/variance_one_vs_two_pass"
+    },
+    {
+      "id": "triangular_sum_loop_vs_formula",
+      "group": "program_logic_variation",
+      "domain": "general",
+      "path": "program_logic_variation/triangular_sum_loop_vs_formula"
+    },
+    {
+      "id": "two_rate_changes",
+      "group": "program_logic_variation",
+      "domain": "general",
+      "path": "program_logic_variation/two_rate_changes"
+    },
+    {
+      "id": "compensating_changes",
+      "group": "program_logic_variation",
+      "domain": "general",
+      "path": "program_logic_variation/compensating_changes"
+    },
+    {
+      "id": "extra_assignment",
+      "group": "program_logic_variation",
+      "domain": "general",
+      "path": "program_logic_variation/extra_assignment"
+    },
+    {
+      "id": "branch_diverge_reconverge",
+      "group": "program_logic_variation",
+      "domain": "general",
+      "path": "program_logic_variation/branch_diverge_reconverge"
+    },
+    {
+      "id": "independent_operation_reordering",
+      "group": "program_logic_variation",
+      "domain": "general",
+      "path": "program_logic_variation/independent_operation_reordering"
+    }
+  ]
+}

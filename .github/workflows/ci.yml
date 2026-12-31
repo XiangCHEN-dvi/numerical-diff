@@ -1,0 +1,157 @@
+name: Continuous integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package and test dependencies
+        run: python -m pip install ".[dev,cross-language]"
+      - name: Check synchronized versions
+        run: python scripts/check_versions.py
+      - name: Check dependency lock
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m pip install uv
+          uv lock --check
+      - name: Run Python tests
+        run: python -m pytest
+
+  dependency-floor:
+    name: Older dependencies (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: numpy
+            packages: numpy==1.26.0
+          - name: torch
+            packages: numpy==1.26.0 torch==2.0.0
+          - name: jax
+            wheel_index: --find-links https://storage.googleapis.com/jax-releases/jax_releases.html
+            packages: numpy==1.26.0 jax==0.4.13 jaxlib==0.4.13 scipy==1.11.4 ml-dtypes==0.2.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m pip install ".[dev]" ${{ matrix.packages }} ${{ matrix.wheel_index }}
+      - run: python -c "import ${{ matrix.name }}"
+      - run: python -m pytest tests/test_comparison_edges.py tests/test_intervention_isolation.py tests/test_numeric_regressions.py tests/test_trace_compare.py
+
+  python-frameworks:
+    name: ${{ matrix.label }} backend
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - extra: torch
+            test_id: pytorch
+            label: PyTorch
+          - extra: jax
+            test_id: jax
+            label: JAX
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install framework backend
+        run: python -m pip install ".[dev,${{ matrix.extra }}]"
+      - name: Run framework implementation tests
+        run: |
+          python -m pytest tests/test_benchmarks.py -k "(test_program_representation_implementations or test_jax_polynomial_variant) and ${{ matrix.test_id }}"
+          python -m pytest tests/test_intervention_isolation.py -k "${{ matrix.extra }}"
+
+  language-backends:
+    name: C, C++, Fortran, and Octave backends
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install compilers and runtimes
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang gfortran libeigen3-dev octave
+      - name: Install Python backend dependencies
+        run: python -m pip install ".[dev,cross-language]"
+      - name: Require every language backend
+        run: numerical-diff doctor --backend c --backend cpp --backend fortran --backend octave
+      - name: Run live cross-language tests
+        run: python -m pytest tests/test_cross_language.py tests/test_language_backend_probes.py tests/test_benchmarks.py -k "cross_language or live_intervention or matrix_trace or native"
+
+  platform-smoke:
+    name: Core smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install core test dependencies
+        run: python -m pip install ".[dev]"
+      - name: Run core smoke tests
+        run: python -m pytest tests/test_cli.py tests/test_compare.py tests/test_server.py tests/test_numeric_regressions.py tests/test_release_versions.py tests/test_trace_compare.py tests/test_comparison_edges.py tests/test_intervention_isolation.py
+
+      - name: Run native C and C++ comparisons
+        run: |
+          numerical-diff doctor --backend c --backend cpp
+          python -m pytest tests/test_cross_language.py -k "live_intervention or native_array_abi"
+
+  vscode-extension:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode-extension/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy for the stdio contract test
+        run: python -m pip install "numpy>=1.26"
+      - name: Install extension dependencies
+        run: npm ci
+        working-directory: vscode-extension
+      - name: Compile extension
+        run: npm run compile
+        working-directory: vscode-extension
+      - name: Run extension tests
+        run: npm test
+        working-directory: vscode-extension

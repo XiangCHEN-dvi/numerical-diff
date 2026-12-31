@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "id": "precision_newton_cycle",
+  "group": "execution_stack_variation",
+  "domain": "scientific",
+  "task": "newton_iteration",
+  "function_name": "kernel",
+  "contract": "Apply 60 Newton iterations to z^3 - 2z + 2 = 0 from persisted initial values.",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 1e-12, "atol": 1e-12, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "decimal_60_digit_reference", "minimum_edit_distance": null, "rtol": 1e-12, "atol": 1e-12},
+  "default_method": "lcs",
+  "implementations": [
+    {
+      "id": "float32_cycles",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float32",
+      "oracle_required": false,
+      "expected_output_class": "period_two_cycle"
+    },
+    {
+      "id": "float64_converges",
+      "path": "kernel.py",
+      "language": "python",
+      "dtype": "float64",
+      "expected_output_class": "converged_root"
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "different",
+  "factor": "numeric_precision",
+  "precision_contract": "The source, initial decimal value, and iteration count are identical. Float32 enters the exact 0/1 period-two orbit while float64 converges to the real root.",
+  "iteration_behavior": {
+    "state_assignment_line": 9,
+    "tail_length": 4,
+    "expected": {
+      "float32_cycles": {"kind": "cycle", "period": 2},
+      "float64_converges": {"kind": "converged"}
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "loop_trip_count_neutral",
+  "group": "program_logic_variation",
+  "domain": "scientific",
+  "task": "loop_trip_count_neutral",
+  "function_name": "kernel",
+  "contract": "Add one three times and scale by two. The right implementation executes one additional numerically neutral loop iteration.",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {"rtol": 1e-10, "atol": 1e-12, "shape": "exact", "equal_nan": false},
+  "oracle": {"kind": "independent_output_reference", "minimum_edit_distance": null, "rtol": 1e-10, "atol": 1e-10},
+  "default_method": "brute_force_intervention",
+  "implementations": [
+    {"id": "left", "path": "left.py", "language": "python", "dtype": "float64"},
+    {"id": "right", "path": "right.py", "language": "python", "dtype": "float64"}
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "equal",
+  "factor": "implementation",
+  "behavior": "different_loop_trip_count_with_neutral_extra_event",
+  "environment_contract": "Same NumPy process environment, CPU, float64 input/intermediates, and operator library.",
+  "expected_event_count_delta": 1,
+  "same_source_line_occurrences": {"left": [1, 2, 3], "right": [1, 2, 3, 4]}
+}

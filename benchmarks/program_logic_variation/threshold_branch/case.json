@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "threshold_branch",
+  "group": "program_logic_variation",
+  "domain": "scientific",
+  "task": "threshold",
+  "function_name": "kernel",
+  "contract": "threshold",
+  "observation_profile": "source_assignment",
+  "numerical_policy": {
+    "rtol": 1e-10,
+    "atol": 1e-12,
+    "shape": "exact",
+    "equal_nan": false
+  },
+  "oracle": {
+    "kind": "independent_output_reference",
+    "minimum_edit_distance": null,
+    "rtol": 1e-10,
+    "atol": 1e-10
+  },
+  "default_method": "brute_force_intervention",
+  "implementations": [
+    {
+      "id": "left",
+      "path": "left.py",
+      "language": "python",
+      "dtype": "float64"
+    },
+    {
+      "id": "right",
+      "path": "right.py",
+      "language": "python",
+      "dtype": "float64"
+    }
+  ],
+  "input_file": "inputs.json",
+  "output_relation": "different",
+  "factor": "implementation",
+  "behavior": "control_flow_divergence",
+  "environment_contract": "Same NumPy process environment, CPU, float64 input/intermediates, and operator library."
+}

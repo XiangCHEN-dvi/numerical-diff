@@ -1,0 +1,5 @@
+[
+  {"id": "positive_large", "values": [100000000.0, 100000016.0]},
+  {"id": "negative_large", "values": [-100000000.0, -99999984.0]},
+  {"id": "mixed_large", "values": [100000032.0, -100000032.0]}
+]
